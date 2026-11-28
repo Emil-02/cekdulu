@@ -1,0 +1,10 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moderasi laporan · CekDulu</title>
+<style>
+*{box-sizing:border-box}body{font:1rem/1.5 system-ui;color:#182b26;background:#f5f7f5;max-width:64rem;margin:auto;padding:1.5rem}header{border-bottom:2px solid #225b47}h1,h2{line-height:1.2}main{display:grid;grid-template-columns:minmax(15rem,1fr) 2fr;gap:2rem}button,a{cursor:pointer;color:#154a39}button,textarea{padding:.6rem;font:inherit}button{border:1px solid #9aaba5;border-radius:.35rem;background:white}li{margin:.5rem 0}ul{padding-left:1.2rem}textarea{display:block;width:100%}article{overflow-wrap:anywhere}#description{white-space:pre-wrap}button:disabled{opacity:.55;cursor:default}@media(max-width:650px){main{display:block}}
+</style>
+<header><small>CekDulu</small><h1>Moderasi laporan</h1></header>
+<p id="status" role="status"></p>
+<main><section><h2>Menunggu keputusan</h2><button id="refresh">Muat ulang</button><ul id="list"></ul><button id="prev">Sebelumnya</button> <button id="next">Berikutnya</button></section>
+<article id="detail" hidden><h2 id="title"></h2><p id="meta"></p><p id="description"></p><h3>Bukti</h3><ul id="evidence"></ul><label>Catatan keputusan (opsional)<textarea id="note" rows="3" maxlength="500"></textarea></label><p><button id="approve">Setujui laporan</button> <button id="reject">Tolak laporan</button></p></article></main>
+<script defer src="/panel.js"></script></html>

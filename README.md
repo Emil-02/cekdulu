@@ -179,10 +179,15 @@ curl -X POST http://localhost:8080/api/v1/reports \
 - Domain dan hash APK bisa menjadi indikator publik, tetapi tetap di bawah proses moderasi sebelum ditampilkan ke publik luas.
 - Proyek ini dibuat untuk membantu verifikasi, bukan untuk menyalahkan atau menebar stigma.
 
+## Panel moderator
+
+Jalankan API dengan `CEKDULU_MODERATORS` seperti pada bagian konfigurasi. Di terminal moderator, atur `CEKDULU_MODERATOR_TOKEN` ke token milik moderator tersebut dan jalankan `go run ./cmd/cekdulu-moderator`. Untuk API jarak jauh, atur `CEKDULU_API_URL` ke URL HTTPS layanan. Default API lokal adalah `http://127.0.0.1:8080`.
+
+Buka alamat loopback yang dicetak terminal, lalu masuk dengan pengguna `moderator` dan sandi sesi yang tercetak. Pilih laporan pada antrean, periksa deskripsi dan unduh bukti, lalu setujui atau tolak dengan catatan opsional. Token API hanya digunakan oleh proses lokal. Tutup proses untuk mengakhiri sesi.
+
 ## Roadmap
 
 - Menyempurnakan data referensi domain dan APK yang sering dipakai scam.
-- Panel moderator berbasis web di atas endpoint admin.
 - Bot WhatsApp dan ekstensi browser.
 - Notifikasi laporan baru ke moderator lewat Telegram.
 - Menambahkan dashboard komunitas dan pencarian laporan.
