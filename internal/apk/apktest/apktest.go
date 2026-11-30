@@ -75,8 +75,10 @@ type elem struct {
 	children []elem
 }
 
-func sAttr(name, v string) attr        { return attr{name: name, android: true, str: v} }
-func iAttr(name string, v int) attr    { return attr{name: name, android: true, isInt: true, val: uint32(v)} }
+func sAttr(name, v string) attr { return attr{name: name, android: true, str: v} }
+func iAttr(name string, v int) attr {
+	return attr{name: name, android: true, isInt: true, val: uint32(v)}
+}
 func rAttr(name string, v uint32) attr { return attr{name: name, android: true, isRef: true, val: v} }
 
 // Build returns the bytes of a synthetic APK.

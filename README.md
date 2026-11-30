@@ -20,6 +20,8 @@ Tujuan proyek ini bukan untuk menuduh seseorang, melainkan memberikan penilaian 
 - Penyimpanan Postgres/Supabase dengan migrasi otomatis, atau memori untuk uji lokal.
 - Mode online: mengikuti pengalihan tautan (membuka shortener) dan mengecek umur domain via RDAP, dengan klien yang aman dari SSRF.
 - Bot Telegram: forward pesan mencurigakan atau kirim APK, langsung dapat hasil; bisa melapor lewat percakapan.
+- Bot WhatsApp Business Cloud: cek link/nomor/rekening/APK dan lapor lewat chat, dengan verifikasi signature webhook.
+- Panel moderator berbasis web di `/admin` (token disimpan hanya di `sessionStorage`).
 - Dukungan CLI dan REST API untuk integrasi internal atau produk lokal.
 
 ## Struktur proyek
@@ -27,8 +29,11 @@ Tujuan proyek ini bukan untuk menuduh seseorang, melainkan memberikan penilaian 
 - `cmd/cekdulu` — CLI untuk pengecekan cepat.
 - `cmd/cekdulu-api` — API HTTP untuk integrasi.
 - `cmd/cekdulu-telegram` — bot Telegram.
-- `internal/api` — handler HTTP: cek, laporan, sanggahan, moderasi, rate limit.
+- `cmd/cekdulu-whatsapp` — bot WhatsApp Business Cloud (webhook HTTPS).
+- `internal/api` — handler HTTP: cek, laporan, sanggahan, moderasi, rate limit, panel `/admin`.
+- `web/admin` — sumber aset panel moderator (HTML/CSS/JS murni). Salinannya yang disematkan lewat `go:embed` ada di `internal/api/admin` (keduanya harus sama).
 - `internal/telegram` — bot Telegram: ekstraksi link/nomor/rekening dari pesan, format hasil, alur /lapor.
+- `internal/whatsapp` — bot WhatsApp: verifikasi HMAC webhook, ekstraksi, format teks, alur lapor.
 - `internal/ratelimit` — pembatas permintaan per IP/pengguna.
 - `internal/app` — membaca konfigurasi dari environment dan merangkai store, bukti, dan service.
 - `internal/check` — service layer yang menggabungkan analisis dan pengecekan.
@@ -107,13 +112,40 @@ Bot memakai *long polling*, jadi tidak perlu domain publik atau HTTPS. Cara paka
 
 Bot tidak menyimpan isi pesan. Laporan dari bot menyimpan hash ID Telegram pelapor (untuk deteksi spam), bukan ID aslinya. Batas: 20 cek per menit dan 5 laporan per hari per pengguna.
 
-### 5) Docker
+### 5) Jalankan bot WhatsApp
+
+Bot ini memakai [WhatsApp Business Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api) dari Meta, jadi membutuhkan domain publik dengan HTTPS untuk webhook.
+
+1. Di Meta App Dashboard, aktifkan produk **WhatsApp**, ambil **Access Token** dan **Phone Number ID**, lalu daftarkan webhook URL `https://domain-anda/webhook` dengan `Verify Token` pilihanmu dan field `messages`.
+2. Jalankan dengan konfigurasi database/HMAC yang sama dengan API agar laporan masuk ke antrean moderator yang sama:
+
+```bash
+export WHATSAPP_ACCESS_TOKEN="EAAG..."
+export WHATSAPP_PHONE_NUMBER_ID="1234567890"
+export WHATSAPP_VERIFY_TOKEN="verify-token-pilihan-anda"
+export WHATSAPP_APP_SECRET="rahasia-app-dari-dashboard"
+export WHATSAPP_PORT=8081
+go run ./cmd/cekdulu-whatsapp
+```
+
+Kirim pesan ke nomor bisnis: link, nomor HP, atau `bca 1234567890` untuk dicek; kirim APK untuk diperiksa tanpa dijalankan. Kata kunci: `cek`, `rekening`, `lapor`, `status <id>`, `bantuan`, `privasi`, `batal`. Alur `lapor` memandu target → kategori (kirim angka) → kronologi → kerugian.
+
+Webhook `GET /webhook` menjawab *challenge* Meta hanya bila `hub.verify_token` cocok. Setiap `POST /webhook` wajib memiliki header `X-Hub-Signature-256` yang sah (HMAC-SHA256 atas body mentah dengan app secret); tanpa itu permintaan ditolak 401. Token, app secret, dan nomor pengirim tidak pernah ditulis ke log — pengirim hanya disimpan sebagai hash HMAC. Batas: 20 cek per menit dan 5 laporan per hari per pengirim.
+
+### 6) Panel moderator
+
+Buka `http://localhost:8080/admin/` (path harus diakhiri `/`). Masukkan salah satu token dari `CEKDULU_MODERATORS`; token disimpan hanya di `sessionStorage`, dikirim sebagai header `Bearer` ke endpoint `/api/v1/admin/...`, dan bisa dihapus lewat tombol **Keluar**. Panel menampilkan statistik, antrean laporan (detail, bukti, setujui/tolak dengan catatan), dan antrean sanggahan (terima/tolak).
+
+### 7) Docker
 
 ```bash
 docker build -t cekdulu .
-docker run -p 8080:8080 --env-file .env cekdulu                  # API
+docker run -p 8080:8080 --env-file .env cekdulu                  # API (+ panel /admin/)
+docker run -p 8081:8081 --env-file .env -e WHATSAPP_PORT=8081 cekdulu cekdulu-whatsapp  # bot WhatsApp
 docker run --env-file .env cekdulu cekdulu-telegram              # bot Telegram
 ```
+
+Image membangun semua biner di `cmd/`, termasuk `cekdulu-whatsapp`.
 
 ## Konfigurasi
 
@@ -128,6 +160,12 @@ docker run --env-file .env cekdulu cekdulu-telegram              # bot Telegram
 | `CEKDULU_EVIDENCE_DIR` | Folder penyimpanan file bukti. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CEKDULU_EVIDENCE_BUCKET` | Simpan bukti di bucket privat Supabase Storage (default bucket `evidence`). Diutamakan daripada `CEKDULU_EVIDENCE_DIR`. |
 | `TELEGRAM_BOT_TOKEN` | Token bot dari @BotFather (hanya untuk `cekdulu-telegram`). |
+| `WHATSAPP_ACCESS_TOKEN` | Access token Meta WhatsApp Cloud API (hanya untuk `cekdulu-whatsapp`). |
+| `WHATSAPP_PHONE_NUMBER_ID` | Phone Number ID dari Meta App Dashboard. |
+| `WHATSAPP_VERIFY_TOKEN` | Token bebas yang dipilih sendiri untuk verifikasi webhook `GET`. |
+| `WHATSAPP_APP_SECRET` | App secret untuk memverifikasi `X-Hub-Signature-256` pada `POST /webhook`. Wajib. |
+| `WHATSAPP_PORT` | Port webhook WhatsApp (default `8081`). |
+| `WHATSAPP_GRAPH_BASE` | Opsional, untuk mengganti base URL Graph API (pengujian/proxy). |
 | `CEKDULU_TRUST_PROXY` | `1` jika API berada di belakang reverse proxy yang mengisi `X-Forwarded-For`. |
 
 Tanpa penyimpanan bukti, laporan tetap bisa dikirim tetapi tanpa lampiran.
@@ -150,6 +188,8 @@ Semua respons berbentuk JSON. Error: `{"error": "pesan"}`.
 | `GET /api/v1/rules` | Aturan penilaian yang sedang dipakai. |
 | `GET /api/v1/stats` | Statistik laporan terverifikasi. |
 | `GET /api/v1/blocklist/{domain\|apk}` | Indikator aktif; tambah `?format=txt` untuk teks per baris. |
+| `GET /admin` | Alih ke panel moderator (redirect 302 ke `/admin/`). |
+| `GET /admin/{path...}` | Aset panel moderator (`index.html`, `admin.css`, `admin.js`). |
 
 Endpoint moderator (header `Authorization: Bearer <token>`):
 
@@ -188,8 +228,8 @@ Buka alamat loopback yang dicetak terminal, lalu masuk dengan pengguna `moderato
 ## Roadmap
 
 - Menyempurnakan data referensi domain dan APK yang sering dipakai scam.
-- Bot WhatsApp dan ekstensi browser.
 - Notifikasi laporan baru ke moderator lewat Telegram.
+- Ekspor dan pencarian laporan dari panel moderator.
 - Menambahkan dashboard komunitas dan pencarian laporan.
 
 ## Lisensi

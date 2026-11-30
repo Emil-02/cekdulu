@@ -94,6 +94,9 @@ func (s *Server) routes() {
 	m := s.mux
 	m.HandleFunc("GET /health", s.handleHealth)
 
+	m.HandleFunc("GET /admin", s.handleAdminUI)
+	m.HandleFunc("GET /admin/{path...}", s.handleAdminUI)
+
 	m.HandleFunc("POST /api/v1/check/link", s.limited(s.checkLimit, s.handleCheckLink))
 	m.HandleFunc("POST /api/v1/check/phone", s.limited(s.checkLimit, s.handleCheckPhone))
 	m.HandleFunc("POST /api/v1/check/account", s.limited(s.checkLimit, s.handleCheckAccount))

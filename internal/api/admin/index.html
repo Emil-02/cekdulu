@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CekDulu — Panel Moderator</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="head">
+        <div>
+          <h1>CekDulu — Moderator</h1>
+          <p class="muted">Kelola laporan dan sanggahan masyarakat.</p>
+        </div>
+        <button id="logout" class="btn ghost" type="button" hidden>Keluar</button>
+      </header>
+
+      <section id="login" class="card login">
+        <h2>Masuk moderator</h2>
+        <p class="muted">Token hanya disimpan di sessionStorage browser ini dan dikirim sebagai header Bearer.</p>
+        <form id="login-form">
+          <label for="token">Token moderator</label>
+          <input id="token" type="password" autocomplete="off" spellcheck="false" required />
+          <button class="btn primary" type="submit">Masuk</button>
+        </form>
+        <p id="login-error" class="error" role="alert"></p>
+      </section>
+
+      <div id="app" hidden>
+        <section id="error" class="error" role="alert" hidden></section>
+
+        <section class="card stats" aria-label="Statistik">
+          <div><span class="stat-label">Disetujui</span><strong id="stat-approved">—</strong></div>
+          <div><span class="stat-label">Menunggu</span><strong id="stat-pending">—</strong></div>
+          <div><span class="stat-label">Indikator</span><strong id="stat-indicators">—</strong></div>
+          <div><span class="stat-label">Total kerugian</span><strong id="stat-loss">—</strong></div>
+        </section>
+
+        <nav class="tabs" aria-label="Antrean">
+          <button id="tab-reports" class="tab active" type="button">Laporan</button>
+          <button id="tab-appeals" class="tab" type="button">Sanggahan</button>
+        </nav>
+
+        <section id="reports-view">
+          <div class="toolbar">
+            <label for="report-status">Status</label>
+            <select id="report-status">
+              <option value="pending">pending</option>
+              <option value="approved">approved</option>
+              <option value="rejected">rejected</option>
+              <option value="all">semua</option>
+            </select>
+            <button id="refresh-reports" class="btn" type="button">Muat ulang</button>
+          </div>
+          <div class="columns">
+            <ul id="report-list" class="list" aria-label="Daftar laporan"></ul>
+            <section id="report-detail" class="card detail" aria-live="polite"></section>
+          </div>
+        </section>
+
+        <section id="appeals-view" hidden>
+          <div class="toolbar">
+            <label for="appeal-status">Status</label>
+            <select id="appeal-status">
+              <option value="pending">pending</option>
+              <option value="accepted">accepted</option>
+              <option value="rejected">rejected</option>
+              <option value="all">semua</option>
+            </select>
+            <button id="refresh-appeals" class="btn" type="button">Muat ulang</button>
+          </div>
+          <div class="columns">
+            <ul id="appeal-list" class="list" aria-label="Daftar sanggahan"></ul>
+            <section id="appeal-detail" class="card detail" aria-live="polite"></section>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="admin.js"></script>
+  </body>
+</html>

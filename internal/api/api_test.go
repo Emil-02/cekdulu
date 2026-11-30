@@ -365,3 +365,51 @@ func TestHealthAndPublicLists(t *testing.T) {
 		t.Fatalf("GET check = %d", code)
 	}
 }
+
+func TestAdminUI(t *testing.T) {
+	e := newEnv(t, nil)
+
+	get := func(path, method string) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(method, path, nil)
+		rec := httptest.NewRecorder()
+		e.srv.ServeHTTP(rec, req)
+		return rec
+	}
+
+	if rec := get("/admin", http.MethodGet); rec.Code != http.StatusFound ||
+		rec.Header().Get("Location") != "/admin/" {
+		t.Fatalf("/admin = %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+
+	cases := []struct {
+		path string
+		ct   string
+		has  string
+	}{
+		{"/admin/", "text/html", "admin.js"},
+		{"/admin/admin.js", "text/javascript", "sessionStorage"},
+		{"/admin/admin.css", "text/css", ".columns"},
+	}
+	for _, c := range cases {
+		rec := get(c.path, http.MethodGet)
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Header().Get("Content-Type"), c.ct) ||
+			!strings.Contains(rec.Body.String(), c.has) {
+			t.Errorf("%s = %d %q, isi %d byte", c.path, rec.Code, rec.Header().Get("Content-Type"), rec.Body.Len())
+		}
+		if strings.Contains(rec.Body.String(), modToken) {
+			t.Errorf("%s membocorkan token moderator", c.path)
+		}
+		if rec.Header().Get("Cache-Control") != "no-store" ||
+			!strings.Contains(rec.Header().Get("Content-Security-Policy"), "default-src 'self'") {
+			t.Errorf("%s: header keamanan kurang: %v", c.path, rec.Header())
+		}
+	}
+
+	if rec := get("/admin/tidak-ada.js", http.MethodGet); rec.Code != http.StatusNotFound {
+		t.Fatalf("file tak ada = %d", rec.Code)
+	}
+	if rec := get("/admin/", http.MethodPost); rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("POST /admin/ = %d", rec.Code)
+	}
+}

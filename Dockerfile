@@ -1,7 +1,8 @@
-# Builds the API, the Telegram bot and the CLI into one small image.
+# Builds the API, both bots and the CLI into one small image.
 #   docker build -t cekdulu .
 #   docker run -p 8080:8080 --env-file .env cekdulu                      # API
 #   docker run --env-file .env cekdulu cekdulu-telegram                  # bot Telegram
+#   docker run --env-file .env cekdulu cekdulu-whatsapp                  # bot WhatsApp
 FROM golang:1.26 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
