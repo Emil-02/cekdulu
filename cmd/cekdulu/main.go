@@ -13,6 +13,9 @@ import (
 	"github.com/Emil-02/cekdulu/internal/check"
 )
 
+// version is set at release time with -ldflags "-X main.version=...".
+var version = "dev"
+
 func main() {
 	os.Exit(run(os.Args[1:]))
 }
@@ -35,7 +38,7 @@ func run(args []string) int {
 	}
 
 	if args[0] == "version" {
-		fmt.Println("cekdulu dev")
+		fmt.Println("cekdulu", version)
 		return 0
 	}
 

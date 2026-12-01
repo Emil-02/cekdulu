@@ -49,6 +49,10 @@ Tujuan proyek ini bukan untuk menuduh seseorang, melainkan memberikan penilaian 
 
 ## Quick start
 
+CLI `cekdulu` tersedia sebagai binary siap pakai di
+[rilis terbaru](https://github.com/Emil-02/cekdulu/releases/latest) (Linux, macOS, Windows).
+Langkah di bawah untuk menjalankan seluruh platform dari source.
+
 ### 1) Jalankan tes
 
 ```bash
