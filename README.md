@@ -10,6 +10,8 @@ CekDulu adalah proyek open source untuk membantu developer dan masyarakat mengec
 
 Tujuan proyek ini bukan untuk menuduh seseorang, melainkan memberikan penilaian otomatis yang dibangun dari aturan terbuka, data referensi, dan laporan masyarakat yang telah dimoderasi.
 
+> Bagian dari [amboyy-tools](https://emil-02.github.io/amboyy-tools/): kumpulan tool open source untuk memeriksa kode, aplikasi, dan jaringan sebelum dirilis.
+
 ## Fitur utama
 
 - Analisis URL dan domain untuk deteksi phishing, shortener, domain mirip, dan indikator berbahaya.
@@ -63,6 +65,8 @@ CEKDULU_TEST_DATABASE_URL="postgres://<user>:<password>@localhost:5432/cekdulu_t
 ```
 
 ### 2) Gunakan CLI
+
+Pasang CLI tanpa clone dengan `brew install emil-02/tap/cekdulu` (macOS/Linux) atau `go install github.com/Emil-02/cekdulu/cmd/cekdulu@latest`, lalu ganti `go run ./cmd/cekdulu` di bawah dengan `cekdulu`.
 
 ```bash
 go run ./cmd/cekdulu check link https://example.com
