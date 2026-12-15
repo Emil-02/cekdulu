@@ -3,7 +3,7 @@
 #   docker run -p 8080:8080 --env-file .env cekdulu                      # API
 #   docker run --env-file .env cekdulu cekdulu-telegram                  # bot Telegram
 #   docker run --env-file .env cekdulu cekdulu-whatsapp                  # bot WhatsApp
-FROM golang:1.26 AS build
+FROM golang:1.27 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
