@@ -3,36 +3,39 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 5
     commit-message:
       prefix: "ci"
     groups:
-      github_actions-minor-patch:
-        update-types:
-          - "minor"
-          - "patch"
+      # Semua update ekosistem ini digabung dalam satu PR bulanan.
+      # Security update tetap dikirim segera sebagai PR terpisah.
+      github_actions:
+        patterns:
+          - "*"
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
     groups:
-      docker-minor-patch:
-        update-types:
-          - "minor"
-          - "patch"
+      # Semua update ekosistem ini digabung dalam satu PR bulanan.
+      # Security update tetap dikirim segera sebagai PR terpisah.
+      docker:
+        patterns:
+          - "*"
   - package-ecosystem: "gomod"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
     groups:
-      gomod-minor-patch:
-        update-types:
-          - "minor"
-          - "patch"
+      # Semua update ekosistem ini digabung dalam satu PR bulanan.
+      # Security update tetap dikirim segera sebagai PR terpisah.
+      gomod:
+        patterns:
+          - "*"
