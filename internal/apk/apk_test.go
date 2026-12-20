@@ -94,6 +94,29 @@ func TestScamAPK(t *testing.T) {
 	}
 }
 
+func TestEmbeddedHostsIgnoreUserinfoDecoy(t *testing.T) {
+	spec := scamSpec
+	spec.DexStrings = []string{
+		"https://google.com@panel-undangan.xyz/api",
+		"http://user:pw@evil-c2.site:8443/x",
+		"HTTPS://Kurir-Paket.TOP/track",
+		"https://evil%2Eexample%2Eshop/p",
+		"https://www.google.com.phish-login.click/a",
+		"https://google.com#@not-the-host.xyz",
+		"https://fcm.googleapis.com/fcm/send",
+		"https://a.comhttps://second-url.biz/",
+	}
+	b := apktest.Build(spec)
+	rep, _, err := analyzer(t, apk.Options{}).Analyze(bytes.NewReader(b), int64(len(b)), "a.apk")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "evil-c2.site,evil.example.shop,kurir-paket.top,panel-undangan.xyz,second-url.biz,www.google.com.phish-login.click"
+	if got := strings.Join(rep.Hosts, ","); got != want {
+		t.Errorf("hosts:\n got %s\nwant %s", got, want)
+	}
+}
+
 func TestBenignAPK(t *testing.T) {
 	b := apktest.Build(apktest.Spec{
 		Package: "id.go.kalkulator", Label: "Kalkulator Zakat", MinSDK: 24, TargetSDK: 34, VersionName: "1.2.0",

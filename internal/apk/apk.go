@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path"
 	"regexp"
@@ -339,8 +340,35 @@ func (a *Analyzer) impersonates(names, pkg string) (string, bool) {
 var (
 	reTelegramURL   = regexp.MustCompile(`api\.telegram\.org/bot(\d{6,12}:[A-Za-z0-9_-]{30,40})`)
 	reTelegramToken = regexp.MustCompile(`\b(\d{8,11}:AA[A-Za-z0-9_-]{33})\b`)
-	reHost          = regexp.MustCompile(`https?://([a-zA-Z0-9][a-zA-Z0-9.-]{1,252}\.[a-zA-Z]{2,24})`)
+	reURLScheme     = regexp.MustCompile(`(?i)https?://`)
+	reHostPrefix    = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{1,252}\.[a-z]{2,24}`)
 )
+
+// urlHost returns the hostname of the URL whose authority starts at rest.
+// Userinfo and port are dropped the way HTTP clients do, so
+// "google.com@evil.xyz:8443" yields evil.xyz, not google.com.
+func urlHost(rest []byte) string {
+	end := 0
+	for end < len(rest) && isAuthorityByte(rest[end]) {
+		end++
+	}
+	authority := string(rest[:end])
+	if i := strings.LastIndexByte(authority, '@'); i >= 0 {
+		authority = authority[i+1:]
+	}
+	if s, err := url.PathUnescape(authority); err == nil {
+		authority = s
+	}
+	return reHostPrefix.FindString(strings.ToLower(authority))
+}
+
+func isAuthorityByte(c byte) bool {
+	switch {
+	case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9':
+		return true
+	}
+	return strings.IndexByte("-._~%!$&*+=:@", c) >= 0
+}
 
 var ignoredHosts = []string{
 	"schemas.android.com", "android.com", "google.com", "googleapis.com", "gstatic.com", "w3.org",
@@ -374,9 +402,8 @@ func scanStrings(zr *zip.Reader) (bots, hosts []string) {
 		for _, m := range reTelegramToken.FindAllSubmatch(b, -1) {
 			botSet[maskToken(string(m[1]))] = true
 		}
-		for _, m := range reHost.FindAllSubmatch(b, -1) {
-			h := strings.ToLower(string(m[1]))
-			if !ignoredHost(h) {
+		for _, loc := range reURLScheme.FindAllIndex(b, -1) {
+			if h := urlHost(b[loc[1]:]); h != "" && !ignoredHost(h) {
 				hostSet[h] = true
 			}
 		}
