@@ -14,7 +14,7 @@ permissions:
 jobs:
   pr-gate:
     if: github.event_name == 'pull_request'
-    uses: Emil-02/jaga/.github/workflows/jaga-pr.yml@9ee2b48a4df92acf2e438ad2d41bc9a76ce93133 # v0.2.2
+    uses: Emil-02/jaga/.github/workflows/jaga-pr.yml@843e1d2611fd4cef9031ef0116a1554fa8aba810 # v0.2.4
     with:
       strict: true
       fail-on: high
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Emil-02/jaga@9ee2b48a4df92acf2e438ad2d41bc9a76ce93133 # v0.2.2
+      - uses: Emil-02/jaga@843e1d2611fd4cef9031ef0116a1554fa8aba810 # v0.2.4
         with:
           report: "true"
           badge: "true"
